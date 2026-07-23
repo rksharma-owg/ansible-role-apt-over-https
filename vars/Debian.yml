@@ -2,12 +2,12 @@
 # Since Debian's official package repositories support HTTPS we can convert
 # every URL to use HTTPS instead of HTTP.
 
-# Looking for entries per the format specified in
-# https://manpages.debian.org/bullseye/apt/sources.list.5.en.html#THE_DEB_AND_DEB-SRC_TYPES:_GENERAL_FORMAT
+# Looking for URI entries in the one-line and DEB822 formats specified in
+# https://manpages.debian.org/testing/apt/sources.list.5.en.html
 #
 # yamllint/ansible-lint complain about this line being quoted, but we
 # want to avoid conflict between regex escapes and YAML string
 # escapes.
 #
 # yamllint disable rule:quoted-strings
-source_regexp: '(deb(?:-src)? (?:\[[^\]]+\] )?)http://'
+source_regexp: '^(deb(?:-src)? (?:\[[^\]]+\] )?|URIs:\s+)http://'

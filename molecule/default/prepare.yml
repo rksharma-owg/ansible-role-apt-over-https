@@ -12,6 +12,18 @@
     - name: Group hosts by OS distribution
       ansible.builtin.group_by:
         key: os_{{ ansible_distribution }}
+
+    - name: Create a disabled DEB822 source for role testing
+      ansible.builtin.copy:
+        content: |
+          Types: deb
+          URIs: http://example.com/debian
+          Suites: stable
+          Components: main
+          Enabled: no
+        dest: /etc/apt/sources.list.d/apt-over-https-test.sources
+        mode: "0644"
+      when: ansible_pkg_mgr == "apt"
 - name: Wait for systemd to complete initialization (Fedora)
   hosts: os_Fedora
   tasks:

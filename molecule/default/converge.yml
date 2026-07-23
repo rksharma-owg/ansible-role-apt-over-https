@@ -5,3 +5,8 @@
     - name: Include ansible-role-apt-over-https
       ansible.builtin.include_role:
         name: ansible-role-apt-over-https
+      vars:
+        apt_over_https_apt_source_files:
+          - /etc/apt/sources.list
+          - /etc/apt/sources.list.d/debian.sources
+          - /etc/apt/sources.list.d/apt-over-https-test.sources

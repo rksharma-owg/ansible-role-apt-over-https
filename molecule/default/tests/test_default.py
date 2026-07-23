@@ -14,7 +14,11 @@ testinfra_hosts = testinfra.utils.ansible_runner.AnsibleRunner(
 
 @pytest.mark.parametrize(
     "sourcelist_file",
-    ["/etc/apt/sources.list", "/etc/apt/sources.list.d/debian.sources"],
+    [
+        "/etc/apt/sources.list",
+        "/etc/apt/sources.list.d/debian.sources",
+        "/etc/apt/sources.list.d/apt-over-https-test.sources",
+    ],
 )
 def test_source_list_for_http(host, sourcelist_file):
     """Check if the source list file has any URLs still using HTTP."""
@@ -22,21 +26,29 @@ def test_source_list_for_http(host, sourcelist_file):
         target_file = host.file(sourcelist_file)
         if target_file.exists:
             file_lines = target_file.content_string.split(os.linesep)
-            sources = [line for line in file_lines if line.startswith("deb")]
+            sources = [line for line in file_lines if line.startswith(("deb", "URIs:"))]
 
             for source in sources:
-                source_elements = source.split(" ")
-                # The second element of a source entry can optionally be a
-                # set of options in the form "[options]".
-                repository_url = source_elements[
-                    1 if not source_elements[1].startswith("[") else 2
-                ]
-                if host.system_info.distribution == "ubuntu" and (
-                    "ubuntu.com" in repository_url or "canonical.com" in repository_url
-                ):
-                    # We do not modify the standard repositories on Ubuntu systems
-                    continue
-                assert repository_url.startswith("http://") is False
+                source_elements = source.split()
+                if source.startswith("URIs:"):
+                    repository_urls = source_elements[1:]
+                else:
+                    # The second element of a one-line source entry can optionally
+                    # be a set of options in the form "[options]".
+                    repository_urls = [
+                        source_elements[
+                            1 if not source_elements[1].startswith("[") else 2
+                        ]
+                    ]
+
+                for repository_url in repository_urls:
+                    if host.system_info.distribution == "ubuntu" and (
+                        "ubuntu.com" in repository_url
+                        or "canonical.com" in repository_url
+                    ):
+                        # We do not modify the standard repositories on Ubuntu systems
+                        continue
+                    assert repository_url.startswith("http://") is False
 
 
 def test_apt_update(host):
